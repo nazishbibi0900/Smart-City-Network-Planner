@@ -1,0 +1,42 @@
+
+15 25
+City_Hospital H
+Sector_A N
+Sector_B N
+Main_Market N
+University N
+Central_Hospital H
+Sector_C N
+Sector_D N
+Park N
+Airport N
+College N
+Sector_E N
+Shopping_Mall N
+Clinic H
+Bus_Station N
+City_Hospital Sector_A 2.1
+Sector_A Sector_B 2.8
+Sector_B Main_Market 1.5
+Main_Market University 2.2
+University Central_Hospital 1.2
+Central_Hospital Sector_C 2.5
+Sector_C Sector_D 1.8
+Sector_D Park 2.0
+Park Airport 3.5
+Airport College 2.4
+College Sector_E 1.6
+Sector_E Shopping_Mall 2.1
+Shopping_Mall Clinic 1.7
+Clinic City_Hospital 3.0
+Sector_A University 3.6
+Sector_B Sector_C 2.3
+Main_Market Park 4.0
+University College 3.2
+Sector_D Airport 2.7
+Park Shopping_Mall 2.8
+Sector_E Clinic 3.4
+Sector_A Sector_D 5.0
+Main_Market Shopping_Mall 3.1
+University Airport 6.0
+Central_Hospital Clinic 4.2
