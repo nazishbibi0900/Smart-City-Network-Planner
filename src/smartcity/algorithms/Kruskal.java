@@ -1,7 +1,8 @@
 
+
 package smartcity.algorithms;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Collections;
 import java.util.Comparator;
 
@@ -19,10 +20,12 @@ public class Kruskal {
             return;
         }
 
-        ArrayList<Road> roads = graph.getAllRoads();
+        // Get all roads
+        List<Road> roads = graph.getAllRoads();
 
         // Sort roads by distance
         Collections.sort(roads, new Comparator<Road>() {
+
             @Override
             public int compare(Road r1, Road r2) {
                 return Double.compare(
@@ -32,13 +35,15 @@ public class Kruskal {
             }
         });
 
-        // Create our own Disjoint Set
+        // Create Disjoint Set
         DisjointSet ds = new DisjointSet(n);
 
         double totalDistance = 0;
         int acceptedRoads = 0;
 
-        System.out.println("\n===== KRUSKAL'S MINIMUM SPANNING TREE =====");
+        System.out.println(
+            "\n===== KRUSKAL'S MINIMUM SPANNING TREE ====="
+        );
 
         for (Road road : roads) {
 
@@ -52,9 +57,7 @@ public class Kruskal {
 
             if (ds.union(from, to)) {
 
-                System.out.println(
-                    "ACCEPTED: " + road
-                );
+                System.out.println("ACCEPTED: " + road);
 
                 totalDistance += road.getDistance();
                 acceptedRoads++;
@@ -62,8 +65,8 @@ public class Kruskal {
             } else {
 
                 System.out.println(
-                    "REJECTED: " + road
-                    + " (Would create a cycle)"
+                    "REJECTED: " + road +
+                    " (Would create a cycle)"
                 );
             }
         }
@@ -84,8 +87,8 @@ public class Kruskal {
         } else {
 
             System.out.println(
-                "MST cannot be completed. "
-                + "The city graph is disconnected."
+                "MST cannot be completed. " +
+                "The city graph is disconnected."
             );
         }
     }

@@ -2,10 +2,10 @@
 package smartcity.algorithms;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.PriorityQueue;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.PriorityQueue;
 
 import smartcity.graph.Graph;
 import smartcity.model.Location;
@@ -13,17 +13,34 @@ import smartcity.model.Road;
 
 public class Dijkstra {
 
-    public static void findShortestPath(
-            Graph graph, String start, String destination) {
+    private static class Node {
+        int index;
+        double distance;
+
+        Node(int index, double distance) {
+            this.index = index;
+            this.distance = distance;
+        }
+    }
+
+    private static class PathResult {
+        double[] distances;
+        int[] previous;
+
+        PathResult(double[] distances, int[] previous) {
+            this.distances = distances;
+            this.previous = previous;
+        }
+    }
+
+    private static PathResult calculatePaths(
+            Graph graph, String start) {
 
         int size = graph.getLocationCount();
-
         int startIndex = graph.getLocationIndex(start);
-        int destinationIndex = graph.getLocationIndex(destination);
 
-        if (startIndex == -1 || destinationIndex == -1) {
-            System.out.println("Location not found!");
-            return;
+        if (startIndex == -1) {
+            return null;
         }
 
         double[] distance = new double[size];
@@ -34,74 +51,169 @@ public class Dijkstra {
 
         distance[startIndex] = 0;
 
-        PriorityQueue<int[]> queue = new PriorityQueue<>(
-            (a, b) -> Double.compare(
-                distance[a[0]], distance[b[0]])
+        PriorityQueue<Node> queue = new PriorityQueue<>(
+            (a, b) -> Double.compare(a.distance, b.distance)
         );
 
-        queue.add(new int[]{startIndex});
+        queue.add(new Node(startIndex, 0));
 
         List<Location> locations = graph.getLocations();
-        List<List<Road>> adjacencyList = graph.getAdjacencyList();
+        List<List<Road>> adjacencyList =
+                new ArrayList<>(graph.getAdjacencyList());
 
         while (!queue.isEmpty()) {
 
-            int current = queue.poll()[0];
+            Node node = queue.poll();
+            int current = node.index;
 
-            if (current == destinationIndex) {
-                break;
+            if (node.distance > distance[current]) {
+                continue;
             }
 
-            String currentName = locations.get(current).getName();
+            String currentName =
+                    locations.get(current).getName();
 
             for (Road road : adjacencyList.get(current)) {
 
+                String from = road.getFrom().getName();
+                String to = road.getTo().getName();
+
                 String neighborName;
 
-                if (road.getFrom().equals(currentName)) {
-                    neighborName = road.getTo();
+                if (from.equalsIgnoreCase(currentName)) {
+                    neighborName = to;
+                } else if (to.equalsIgnoreCase(currentName)) {
+                    neighborName = from;
                 } else {
-                    neighborName = road.getFrom();
+                    continue;
                 }
 
-                int neighbor = graph.getLocationIndex(neighborName);
+                int neighbor =
+                        graph.getLocationIndex(neighborName);
+
+                if (neighbor == -1) {
+                    continue;
+                }
 
                 double newDistance =
-                    distance[current] + road.getDistance();
+                        distance[current] + road.getDistance();
 
                 if (newDistance < distance[neighbor]) {
 
                     distance[neighbor] = newDistance;
                     previous[neighbor] = current;
 
-                    queue.add(new int[]{neighbor});
+                    queue.add(new Node(
+                            neighbor, newDistance));
                 }
             }
         }
 
-        if (distance[destinationIndex] ==
-                Double.POSITIVE_INFINITY) {
+        return new PathResult(distance, previous);
+    }
 
-            System.out.println("No route found!");
-            return;
-        }
+    private static void printPath(
+            List<Location> locations,
+            PathResult result,
+            int destination) {
 
         List<String> path = new ArrayList<>();
 
-        int current = destinationIndex;
+        int current = destination;
 
         while (current != -1) {
             path.add(locations.get(current).getName());
-            current = previous[current];
+            current = result.previous[current];
         }
 
         Collections.reverse(path);
 
-        System.out.println("\n--- DIJKSTRA SHORTEST PATH ---");
+        System.out.println(
+                "Route: " + String.join(" -> ", path));
+
+        System.out.printf(
+                "Total Distance: %.2f km%n",
+                result.distances[destination]);
+    }
+
+    public static void findShortestPath(
+            Graph graph, String start, String destination) {
+
+        int destinationIndex =
+                graph.getLocationIndex(destination);
+
+        if (graph.getLocationIndex(start) == -1
+                || destinationIndex == -1) {
+
+            System.out.println("Invalid location name!");
+            return;
+        }
+
+        PathResult result = calculatePaths(graph, start);
+
+        if (result == null ||
+                result.distances[destinationIndex]
+                == Double.POSITIVE_INFINITY) {
+
+            System.out.println("No route available!");
+            return;
+        }
+
+        System.out.println("\n===== SHORTEST PATH =====");
         System.out.println("Starting Location: " + start);
         System.out.println("Destination: " + destination);
-        System.out.println("Shortest Route: " + path);
-        System.out.println("Total Distance: "
-                + distance[destinationIndex]);
+
+        printPath(
+                graph.getLocations(),
+                result,
+                destinationIndex);
+    }
+
+    public void findNearestHospital(
+            Graph graph, String emergency) {
+
+        if (graph.getLocationIndex(emergency) == -1) {
+            System.out.println("Invalid emergency location!");
+            return;
+        }
+
+        PathResult result = calculatePaths(graph, emergency);
+
+        if (result == null) {
+            System.out.println("Unable to calculate route!");
+            return;
+        }
+
+        List<Location> locations = graph.getLocations();
+
+        int nearestHospital = -1;
+        double minimumDistance = Double.POSITIVE_INFINITY;
+
+        for (int i = 0; i < locations.size(); i++) {
+
+            if (locations.get(i).isHospital()
+                    && result.distances[i] < minimumDistance) {
+
+                minimumDistance = result.distances[i];
+                nearestHospital = i;
+            }
+        }
+
+        System.out.println("\n===== NEAREST HOSPITAL =====");
+
+        if (nearestHospital == -1) {
+            System.out.println(
+                    "No reachable hospital found!");
+            return;
+        }
+
+        System.out.println(
+                "Emergency Location: " + emergency);
+
+        System.out.println(
+                "Nearest Hospital: "
+                + locations.get(nearestHospital).getName());
+
+        printPath(locations, result, nearestHospital);
     }
 }
